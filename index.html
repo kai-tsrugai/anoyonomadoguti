@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>あの世の窓口</title>
+<meta name="claude:search" content="あの世の窓口係になり、並ぶ幽霊の書類を日ごとに増える奇妙な規則と照らし合わせて、成仏か差し戻しかをハンコで判断する審査ゲーム。制限時間、連続正解コンボ、幽霊のイラスト、効果音つき。Papers, Pleaseに似た雰囲気のブラックユーモアで、夜はアパートでの暮らしと隣人の玉子さんとの交流を描く7日間の長編ストーリーと自動セーブ付き。最終日に意外な展開が待つ。ハッピー4種とバッド16種、計20のエンディング図鑑つき。スマホで片手で遊べる。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#f6e9d7;--bg2:#e7c9d9;--fg:#2a2237;--card:#fffaf0;--ok:#16825a;--ng:#c8303f;--note:#ffe58a;--line:#2a2237;--desk1:#b98a5e;--desk2:#8e6540;--glow:#fff3;--accent:#6a4fd8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1b1530;--bg2:#3a2250;--fg:#f1e9ff;--card:#2b2540;--ok:#5ef0b0;--ng:#ff7a8a;--note:#5d5214;--line:#f1e9ff;--desk1:#4a3550;--desk2:#2f2238;--glow:#a98bff33;--accent:#b79cff}}
+:root[data-theme="dark"]{--bg1:#1b1530;--bg2:#3a2250;--fg:#f1e9ff;--card:#2b2540;--ok:#5ef0b0;--ng:#ff7a8a;--note:#5d5214;--line:#f1e9ff;--desk1:#4a3550;--desk2:#2f2238;--glow:#a98bff33;--accent:#b79cff}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;color:var(--fg);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2));overflow:hidden;user-select:none;-webkit-user-select:none}
+#wisps{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#wisps i{position:absolute;bottom:-20px;border-radius:50%;background:var(--glow);filter:blur(2px);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-110vh) translateX(20px);opacity:0}}
+#app{position:relative;height:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;padding:10px 14px 14px}
+.hud{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:15px;gap:8px}
+.dots{display:flex;gap:4px;margin-top:4px}.dots b{width:16px;height:5px;border-radius:3px;background:var(--line);opacity:.2}.dots b.d{opacity:.9;background:var(--ok)}.dots b.c{opacity:1;background:var(--accent)}
+.hearts{font-size:20px;letter-spacing:2px;color:var(--ng)}.hearts s{text-decoration:none;opacity:.25}
+.sc{text-align:right;font-variant-numeric:tabular-nums}
+.sc small{display:block;font-size:11px;opacity:.6;font-weight:600}
+.snd{background:none;border:0;font-size:18px;padding:0 0 0 6px;box-shadow:none;width:auto;flex:none;color:var(--fg)}
+.note{max-height:21vh;overflow-y:auto;margin-top:8px;background:var(--note);border:2px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12.5px;line-height:1.6;transform:rotate(-.5deg);box-shadow:3px 3px 0 var(--line)}
+.note b{font-size:11px;letter-spacing:.1em;opacity:.7}
+.new{color:var(--ng);font-weight:800;font-size:11px}
+.timer{height:8px;border-radius:4px;background:var(--line);opacity:.95;margin:10px 0 0;overflow:hidden;border:2px solid var(--line);background:var(--card)}
+.timer i{display:block;height:100%;width:100%;background:var(--ok);transition:background .3s}
+.timer i.lo{background:var(--ng)}
+.fb{min-height:22px;margin-top:6px;font-size:13.5px;font-weight:800;line-height:1.4;text-align:center}
+.stage{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0}
+.desk{position:absolute;left:-14px;right:-14px;bottom:-14px;height:46%;background:linear-gradient(var(--desk1),var(--desk2));border-top:3px solid var(--line)}
+.gh{position:relative;width:min(36vw,150px);max-height:26vh;aspect-ratio:120/140;animation:enter .45s cubic-bezier(.2,1.4,.4,1) both,fl 2.6s ease-in-out .45s infinite;filter:drop-shadow(0 8px 14px #0004)}
+.gh svg{width:100%;height:100%;overflow:visible}
+.gh.up{animation:up .6s ease-in forwards}.gh.back{animation:back .5s ease-in forwards}
+@keyframes enter{from{transform:translateY(40px) scale(.7);opacity:0}}
+@keyframes fl{50%{transform:translateY(-8px)}}
+@keyframes up{to{transform:translateY(-120px) scale(.6);opacity:0}}
+@keyframes back{to{transform:translateX(160px) rotate(25deg);opacity:0}}
+.paper{position:relative;z-index:2;width:100%;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:4px 4px 0 var(--line);margin-top:6px;animation:slide .35s ease-out both}
+@keyframes slide{from{transform:translateY(30px) rotate(2deg);opacity:0}}
+.paper dl{margin:0;display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 10px;align-items:baseline}
+.paper dt{opacity:.55;font-size:11px}.paper dd{margin:0;font-weight:800;font-size:15px}
+.quote{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;line-height:1.55}
+.stamp{position:absolute;z-index:3;right:10px;top:6px;font-size:34px;font-weight:900;border:5px solid;border-radius:10px;padding:2px 12px;transform:rotate(-14deg);animation:st .28s cubic-bezier(.2,1.6,.4,1) both;letter-spacing:.05em;background:var(--card)}
+.stamp.ok{color:var(--ok)}.stamp.ng{color:var(--ng)}
+@keyframes st{from{transform:rotate(-14deg) scale(3);opacity:0}}
+.btns{position:relative;z-index:2;display:flex;gap:12px;margin-top:12px}
+button{font:inherit;font-weight:900;font-size:20px;color:var(--fg);background:var(--card);border:3px solid var(--line);border-radius:16px;padding:18px 8px;cursor:pointer;box-shadow:0 6px 0 var(--line);flex:1;transition:transform .06s,box-shadow .06s}
+button:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--line)}
+button:disabled{opacity:.5}
+button small{display:block;font-size:11px;font-weight:600;opacity:.65;margin-top:2px}
+.b-ng{background:var(--ng);color:#fff}.b-ok{background:var(--ok);color:#06251a}
+.shake{animation:shk .35s}
+@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.flash{position:fixed;inset:0;background:var(--ng);opacity:0;pointer-events:none;animation:fh .4s}
+@keyframes fh{from{opacity:.35}}
+.scr{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+.scr h1{margin:0;font-size:38px;letter-spacing:.12em;text-shadow:0 0 18px var(--accent)}
+.scr h2{margin:0;font-size:28px}
+.scr p{margin:0;line-height:1.8;font-size:15px}.dim{opacity:.65;font-size:13px!important}
+.scr button{flex:none;width:100%;max-width:280px;background:var(--accent);color:#fff;font-size:19px}
+.grade{font-size:84px;font-weight:900;line-height:1;color:var(--accent);text-shadow:4px 4px 0 var(--line)}
+.fl{animation:fl 2.6s ease-in-out infinite;width:130px}
+.big{font-size:68px;animation:fl 2.6s ease-in-out infinite}
+.story p{max-width:340px;animation:slide .5s ease-out both}
+.story p:nth-of-type(2){animation-delay:.25s}.story p:nth-of-type(3){animation-delay:.5s}
+.chs{display:flex;flex-direction:column;gap:12px;width:100%;align-items:center;margin-top:6px}
+.chs button{padding:15px 10px;font-size:17px}
+</style>
+</head>
+<body>
+<div id="wisps"></div>
+<div id="app"></div>
+<script>
+const app=document.getElementById('app'),$=id=>document.getElementById(id);
+const NAMES=['田中 太郎','山田 花子','佐藤 ケンジ','鈴木 さち子','高橋 ゴロー','伊藤 まりこ','渡辺 タケシ','中村 ゆうこ','小林 ヒロシ','加藤 みどり','吉田 あきこ','松本 ジロー'];
+const CAUSE=['転んだ','寝すぎた','笑いすぎた','餅を詰まらせた','退屈だった'];
+const REG=['食べ物','恋','借金','推し','洗濯物'];
+const ITEM=['傘','座布団','片方の靴','スマホ','謎の鍵'];
+const IE={'傘':'☂️','座布団':'🛋️','片方の靴':'👟','スマホ':'📱','謎の鍵':'🗝️'};
+const RE={'食べ物':'🍙','恋':'💘','借金':'💸','推し':'🌟','洗濯物':'👕'};
+const RC={'食べ物':'#ffd9a8','恋':'#ffc4dc','借金':'#cfe0a8','推し':'#d6c8ff','洗濯物':'#bfe6ff'};
+const QUOTE={'食べ物':'「最後にカツ丼、食べたかったんです。まだ食べたい。」','恋':'「あの人、私の葬式で泣いてましたか？ 正直に。」','借金':'「3万円借りてて……あの世でも利息つきますか？」','推し':'「推しの新曲が出る前に来ちゃって。解釈違いです。」','洗濯物':'「干しっぱなしなんです。雨、降ってました？」'};
+const RULES=[
+ {t:'未練が「食べ物」の人は差し戻し。',s:'未練が食べ物',f:g=>g.reg==='食べ物'},
+ {t:'死因が「笑いすぎた」の人は差し戻し。（不謹慎なので）',s:'死因が笑いすぎ',f:g=>g.cause==='笑いすぎた'},
+ {t:'名前に「子」がつく人は差し戻し。（理由は不明）',s:'名前に「子」',f:g=>g.name.includes('子')},
+ {t:'持ち物が「傘」の人は差し戻し。（ここでは雨は降らない）',s:'持ち物が傘',f:g=>g.item==='傘'},
+ {t:'未練が「推し」で、死因が「退屈だった」人は差し戻し。',s:'推し＋退屈',f:g=>g.reg==='推し'&&g.cause==='退屈だった'},
+ {t:'持ち物が「スマホ」の人は差し戻し。（通知がうるさいので）',s:'持ち物がスマホ',f:g=>g.item==='スマホ'},
+ {t:'死因が「寝すぎた」で、未練が「恋」の人は差し戻し。',s:'寝すぎ＋恋',f:g=>g.cause==='寝すぎた'&&g.reg==='恋'}
+];
+const OK=['よろしい。さすが私の部下。','その調子。天国の予算が守られた。','完璧。時給は上がらないがね。','幽霊も満足そうだ。'];
+const NG=['……君、今それを判断したのか。','規則を声に出して読みたまえ。','幽霊が泣いている。君のせいだ。','始末書は3枚だ。'];
+const TIME=[10,9,8,7.5,7,6.5,6];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+let S,raf,tmo,mute=false,AC,best=0;
+try{best=+localStorage.getItem('afterlife-best')||0}catch(e){}
+function snd(f,d=.12,type='sine',v=.07,f2){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,AC.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sOK=()=>{snd(660,.1,'triangle');setTimeout(()=>snd(990,.18,'triangle'),90)};
+const sNG=()=>snd(180,.3,'sawtooth',.08,70);
+const sStamp=()=>snd(120,.12,'square',.09,60);
+// 背景の人魂
+(function(){const w=$('wisps');for(let i=0;i<14;i++){const e=document.createElement('i'),s=6+Math.random()*16;e.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${8+Math.random()*10}s;animation-delay:${-Math.random()*14}s`;w.appendChild(e)}})();
+
+function face(c){
+ const L='stroke="var(--line)" stroke-width="3" stroke-linecap="round" fill="none"';
+ const eye=(x)=>`<circle cx="${x}" cy="58" r="5.5" fill="#2a2237"/><circle cx="${x+1.8}" cy="56" r="1.8" fill="#fff"/>`;
+ const cheek='<circle cx="36" cy="72" r="6" fill="#ff8fa8" opacity=".55"/><circle cx="84" cy="72" r="6" fill="#ff8fa8" opacity=".55"/>';
+ if(c==='転んだ')return`<path d="M38 52 l12 12 M50 52 l-12 12 M70 52 l12 12 M82 52 l-12 12" ${L}/><path d="M46 80 q7 -7 14 0 t14 0" ${L}/><rect x="62" y="14" width="22" height="10" rx="3" fill="#fff" stroke="var(--line)" stroke-width="2.5" transform="rotate(18 73 19)"/>`+cheek;
+ if(c==='寝すぎた')return`<path d="M38 58 h14 M68 58 h14" ${L}/><ellipse cx="60" cy="78" rx="5" ry="6" fill="#2a2237"/><text x="88" y="38" font-size="20" font-weight="900" fill="var(--accent)">Z</text><text x="100" y="22" font-size="14" font-weight="900" fill="var(--accent)">z</text>`+cheek;
+ if(c==='笑いすぎた')return`<path d="M38 62 q7 -10 14 0 M68 62 q7 -10 14 0" ${L}/><path d="M44 72 q16 26 32 0 z" fill="#2a2237" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/><path d="M54 84 q6 6 12 0" stroke="#ff6b8a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="30" cy="66" r="3.5" fill="#7ad7ff"/><circle cx="90" cy="66" r="3.5" fill="#7ad7ff"/>`+cheek;
+ if(c==='餅を詰まらせた')return eye(45)+eye(75)+`<circle cx="32" cy="74" r="10" fill="#ffb3c4" opacity=".7"/><circle cx="88" cy="74" r="10" fill="#ffb3c4" opacity=".7"/><ellipse cx="60" cy="80" rx="15" ry="9" fill="#fff" stroke="var(--line)" stroke-width="3"/>`;
+ return`<circle cx="45" cy="60" r="5.5" fill="#2a2237"/><circle cx="75" cy="60" r="5.5" fill="#2a2237"/><path d="M36 53 h18 M66 53 h18" ${L}/><path d="M48 82 h24" ${L}/>`+cheek;
+}
+function ghost(g){
+ return`<svg viewBox="0 0 120 140"><ellipse cx="60" cy="134" rx="32" ry="5" fill="#0003"/><path d="M20 120 V55 C20 25 40 8 60 8 C80 8 100 25 100 55 V120 l-13 -10 l-13 10 l-14 -10 l-14 10 l-13 -10 l-13 10 z" fill="${RC[g.reg]}" stroke="var(--line)" stroke-width="3.5" stroke-linejoin="round"/><path d="M30 40 q6 -14 20 -18" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>${face(g.cause)}<text x="96" y="22" font-size="26">${RE[g.reg]}</text><text x="80" y="134" font-size="26">${IE[g.item]}</text></svg>`;
+}
+const GHOST_LOGO=ghost({reg:'推し',cause:'笑いすぎた',item:'傘'});
+
+function reset(){S={day:0,n:0,life:5,hits:0,score:0,streak:0,lock:true,g:null,tl:0,tt:0,aff:0,tb:0,epi:'',sp:'',tm:'',step:0,know:0,odd:0,to:0,fin:''}}
+function title(){
+ cancelAnimationFrame(raf);clearTimeout(tmo);reset();
+ app.innerHTML=`<div class="scr"><div class="fl">${GHOST_LOGO}</div><h1>あの世の窓口</h1><p>昼は、あの世の窓口で幽霊を審査する。<br>夜は、彼岸町のアパートで暮らす。<br>3日間の物語。規則は日ごとに増える。</p><button id="go">物語をはじめる</button><p class="dim">${best?'ハイスコア '+best:'操作：ボタン / ←→キー'}</p></div>`;
+ $('go').onclick=()=>{snd(440,.1);play(['pro','mor0'],intro)};
+}
+function ruleList(d){return RULES.slice(0,d+1).map((r,i)=>`<div>${i+1}. ${r.t}${i===d?' <span class="new">NEW</span>':''}</div>`).join('')}
+function intro(){
+ S.n=0;S.lock=true;
+ app.innerHTML=`<div class="scr"><h2>${S.day+1}日目</h2><div class="note" style="width:100%;font-size:14px;max-height:none"><b>本日の規則</b>${ruleList(S.day)}</div><p>制限時間は <b>${Math.round((TIME[S.day]+S.tb)*10)/10}秒</b> ／ 1人。<br>規則に当てはまる人は差し戻し、<br>それ以外は成仏させること。</p><button id="go">窓口を開ける</button></div>`;
+ $('go').onclick=()=>{snd(520,.1);build();next()};
+}
+function build(){
+ app.innerHTML=`<div class="hud"><div><span id="day"></span><div class="dots" id="dots"></div></div><div class="hearts" id="hp"></div><div class="sc"><small id="cmb"></small><span id="sc"></span><button class="snd" id="mu">${mute?'🔇':'🔊'}</button></div></div>
+ <div class="note"><b>本日の規則</b>${ruleList(S.day)}</div>
+ <div class="timer"><i id="tb"></i></div><div class="fb" id="fb"></div>
+ <div class="stage" id="stage"><div class="desk"></div><div class="gh" id="gh"></div><div class="paper" id="pp"></div></div>
+ <div class="btns"><button class="b-ng" id="rj">差し戻し<small>←</small></button><button class="b-ok" id="ap">成仏<small>→</small></button></div>`;
+ $('rj').onclick=()=>judge(true);$('ap').onclick=()=>judge(false);
+ $('stage').onclick=()=>{if(S.lock&&S.skip)S.skip()};
+ $('mu').onclick=e=>{e.stopPropagation();mute=!mute;e.target.textContent=mute?'🔇':'🔊'};
+}
+function hud(){
+ $('day').textContent=`${S.day+1}日目`;
+ $('dots').innerHTML=Array.from({length:7},(_,i)=>`<b class="${i<S.n-1||(i===S.n-1&&S.lock&&S.done)?'d':i===S.n-1?'c':''}"></b>`).join('');
+ $('hp').innerHTML='♥'.repeat(Math.max(0,S.life))+'<s>'+'♥'.repeat(Math.max(0,5-S.life))+'</s>';
+ $('sc').textContent=S.score;
+ $('cmb').textContent=S.streak>=2?`🔥 ${S.streak}連続`:'';
+}
+function gen(){
+ const rules=RULES.slice(0,S.day+1),want=Math.random()<.55;let g;
+ for(let i=0;i<40;i++){g={name:rnd(NAMES),cause:rnd(CAUSE),reg:rnd(REG),item:rnd(ITEM)};if(rules.some(r=>r.f(g))===want)break}
+ const hit=rules.find(r=>r.f(g));g.bad=!!hit;g.why=hit?hit.s:'';return g;
+}
+function next(){
+ clearTimeout(tmo);S.skip=null;
+ if(S.n>=7){endDay();return}
+ S.n++;S.done=false;S.sp=S.n===7?(S.day===3?'tama':S.day===6?'me':''):'';S.g=S.sp==='tama'?TAMA:S.sp==='me'?ME:gen();const g=S.g;
+ $('gh').className='gh';void $('gh').offsetWidth;$('gh').innerHTML=ghost(g);
+ $('pp').style.animation='none';void $('pp').offsetWidth;$('pp').style.animation='';
+ $('pp').innerHTML=`<dl><dt>氏名</dt><dd>${g.name}</dd><dt>死因</dt><dd>${g.cause}</dd><dt>未練</dt><dd>${g.reg}</dd><dt>持ち物</dt><dd>${g.item}</dd></dl><div class="quote">${g.q||QUOTE[g.reg]}</div>`;
+ $('fb').textContent='';$('rj').disabled=$('ap').disabled=false;
+ S.lock=false;S.tt=S.tl=TIME[S.day]+S.tb;S.t0=performance.now();hud();if(S.sp){$('tb').style.width='100%';$('fb').textContent=S.sp==='me'?'……これは、私の書類だ。':'……お隣の玉子さんだ。'}else tick();
+}
+function tick(){
+ const el=(performance.now()-S.t0)/1000;S.tl=Math.max(0,S.tt-el);
+ const b=$('tb');if(!b)return;b.style.width=(S.tl/S.tt*100)+'%';b.className=S.tl/S.tt<.3?'lo':'';
+ if(S.tl<=0){judge(null,true);return}
+ raf=requestAnimationFrame(tick);
+}
+function judge(reject,timeout){
+ if(S.lock)return;if(S.sp){S.sp==='me'?meEnd(reject):tama(reject);return}S.lock=true;cancelAnimationFrame(raf);
+ if(timeout)S.to++;const g=S.g,right=!timeout&&reject===g.bad;
+ $('rj').disabled=$('ap').disabled=true;
+ const st=document.createElement('div');st.className='stamp '+(timeout?'ng':reject?'ng':'ok');st.textContent=timeout?'時間切れ':reject?'差し戻し':'成仏';$('pp').appendChild(st);
+ sStamp();
+ if(right){
+  S.hits++;S.streak++;const pts=100+Math.min(S.streak,10)*20+Math.floor(S.tl*8);S.score+=pts;
+  $('fb').innerHTML=`<span style="color:var(--ok)">✓ ${rnd(OK)}　+${pts}</span>`;
+  $('gh').classList.add(reject?'back':'up');setTimeout(sOK,120);
+ }else{
+  S.life--;S.streak=0;
+  const why=timeout?'時間切れ。幽霊が勝手に通り抜けた。':g.bad?`この人は規則違反（${g.why}）だった。`:'この人は規則に問題なかった。';
+  $('fb').innerHTML=`<span style="color:var(--ng)">✗ ${rnd(NG)}<br>${why}</span>`;
+  $('gh').classList.add(reject?'back':'up');
+  const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),400);
+  $('app').classList.remove('shake');void $('app').offsetWidth;$('app').classList.add('shake');setTimeout(sNG,120);
+ }
+ S.done=true;hud();
+ const go=()=>{clearTimeout(tmo);if(S.life<=0)fire();else{autosave();next()}};
+ S.skip=go;tmo=setTimeout(go,right?1100:1900);
+}
+function endDay(){
+ S.day++;if(S.day>=3){finish();return}
+ app.innerHTML=`<div class="scr"><h2>${S.day}日目、終了</h2><p>スコア <b style="font-size:28px">${S.score}</b><br>評価 <span style="color:var(--ng)">${'♥'.repeat(S.life)}</span></p><p class="dim">帰り道、窓口の外に長い行列が見えた。<br>明日も、規則は増える。</p><button id="go">夜になる</button></div>`;
+ $('go').onclick=()=>{snd(440,.1);play(['eve'+(S.day-1),'mor'+S.day],intro)};
+}
+const TAMA={name:'玉子 さん',cause:'餅を詰まらせた',reg:'洗濯物',item:'座布団',bad:true,why:'名前に「子」'};
+const STORY={
+ pro:{h:'🏮',l:['ここは彼岸町。死んだ人が、次の場所へ行くまでの町。','あなたは今日から、ここの役所の窓口係。住まいは古いアパートの203号室。','採用通知にはたった一行。「規則を守りなさい」']},
+ mor0:{h:'⏰',l:['初出勤の朝。目覚ましが鳴っている。'],ch:[{l:'🍙 おにぎりを食べる',r:'米の力が湧く。今日は時間が少し長く感じそうだ。',f:()=>{S.tb=1.2}},{l:'😴 二度寝する',r:'ギリギリの出勤。でも、よく眠れた。',f:()=>{S.life=Math.min(6,S.life+1)}}]},
+ eve0:{h:'🌆',l:['初日を終えた帰り道。アパートの前で、隣の204号室の玉子さんが洗濯物を取り込んでいる。','「お仕事お疲れさま。夜になっても干しっぱなしでねえ」'],ch:[{l:'🥟 肉まんを半分あげる',r:'「あらまあ、ありがとう」玉子さんは嬉しそうに笑った。',f:()=>{S.aff++}},{l:'🙇 会釈して部屋へ',r:'玉子さんは「おやすみ」と小さく手を振った。',f:()=>{}}]},
+ mor1:{h:'🌅',l:()=>S.aff>=1?['ドアノブに袋が下がっている。玉子さんの梅おにぎりだ。']:['静かな朝。隣の部屋から、洗濯機の音だけがする。'],ch:[{l:'🍙 ちゃんと朝食を食べる',r:()=>S.aff>=1?'梅の酸っぱさで目が覚める。頭が冴えた。':'簡単な朝食。それでも少しは元気が出た。',f:()=>{S.tb=S.aff>=1?1.8:1}},{l:'🥤 栄養ドリンクで済ます',r:'ひと息で飲み干した。なんだか得した気分だ。',f:()=>{S.score+=150}}]},
+ eve1:{h:'🌙',l:['上司が言った。「明日から新しい規則が入る」','帰りの階段で玉子さんに会った。「最近ねえ、体が軽くて。足音もしないでしょう？」'],ch:[{l:'🍚 夕飯を一緒に食べる',r:'玉子さんの肉じゃがは、不思議と温かかった。',f:()=>{S.aff++}},{l:'🛏️ 疲れたので寝る',r:'布団に入った瞬間、意識が落ちた。',f:()=>{}}]},
+ mor2:{h:'🧺',l:['最終日。夢の中で、洗濯物が風に揺れていた。'],ch:[{l:'🚪 玉子さんの部屋をノックする',r:'返事はない。ただ、ドアの隙間からいい匂いがした。',f:()=>{S.aff++;S.tb=1}},{l:'🚶 そのまま出勤する',r:'今日で3日目。気を引き締めて窓口へ向かう。',f:()=>{}}]}
+};
+function scene(k,done){
+ const s=STORY[k],L=typeof s.l==='function'?s.l():s.l;
+ app.innerHTML=`<div class="scr story"><div class="big">${s.h}</div>${L.map(t=>`<p>${t}</p>`).join('')}<div class="chs">${s.ch?s.ch.map((c,i)=>`<button data-i="${i}">${c.l}</button>`).join(''):'<button id="nx">つづける</button>'}</div></div>`;
+ if(s.ch)app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const c=s.ch[+b.dataset.i];c.f();snd(520,.1);const r=typeof c.r==='function'?c.r():c.r;app.innerHTML=`<div class="scr story"><div class="big">${s.h}</div><p>${r}</p><div class="chs"><button id="nx">つづける</button></div></div>`;$('nx').onclick=done});
+ else $('nx').onclick=()=>{snd(440,.1);done()};
+}
+function play(keys,done){if(!keys.length){done();return}if(keys[0][0]==='m')S.tb=0;scene(keys[0],()=>play(keys.slice(1),done))}
+function tama(rj){
+ S.tm=rj?'r':S.aff>=2?'g':'n';S.lock=true;S.sp='';$('rj').disabled=$('ap').disabled=true;
+ const st=document.createElement('div');st.className='stamp '+(rj?'ng':'ok');st.textContent=rj?'差し戻し':'成仏';$('pp').appendChild(st);sStamp();
+ $('gh').classList.add(rj?'back':'up');$('fb').textContent='';
+ let L;
+ if(rj){L=['あなたは「差し戻し」を押した。規則通りだ。','玉子さんは少し驚いて、それでも笑って、静かに行列へ戻っていった。','その夜、204号室の前に、洗濯物は干されていなかった。'];S.epi='玉子さんのいない204号室。あなたは今も、規則を守っている。'}
+ else if(S.aff>=2){L=['あなたは「成仏」を押した。規則違反だ。','洗濯物が、風もないのにふわりと揺れた。「ありがとう。肉まん、おいしかったわ」','光になって消える玉子さん。評価はきっと下がる。でも、胸のつかえは取れていた。'];S.life=Math.max(1,S.life-1);S.epi='204号室のベランダで、洗濯物が揺れている。ひとつ取り込むと、まだ温かかった。'}
+ else{L=['あなたは「成仏」を押した。規則違反だ。','玉子さんは光になって消えた。「ありがとうね、窓口さん」','よく知らない人だった。それでも、これでよかったのだと思う。'];S.life=Math.max(1,S.life-1);S.epi='規則を破ったのは、あの一度だけ。あの光は、ずっと目に残っている。'}
+ STORY.tx={h:rj?'📮':'🧺',l:L};
+ setTimeout(()=>scene('tx',()=>{S.n=7;endDay()}),1400);
+}
+function save(){if(S.score>best){best=S.score;try{localStorage.setItem('afterlife-best',best)}catch(e){}return true}return false}
+function fire(){
+ const nb=save();
+ app.innerHTML=`<div class="scr"><h2>解雇通知</h2><p>評価がゼロになった。<br>上司は静かに言った。<br>「君、明日から<b>列の側</b>だ。」</p><p>スコア <b style="font-size:28px">${S.score}</b>　正解 ${S.hits}件${nb?'<br>🎉 ハイスコア更新！':''}</p><button id="go">もう一度働く</button></div>`;
+ $('go').onclick=title;
+}
+function finish(){
+ const nb=save(),r=S.hits>=20?'S':S.hits>=17?'A':S.hits>=13?'B':'C';
+ const e={S:'天界から表彰された。副賞は「来世の優先予約」。ただし何の来世かは明かされない。',A:'無事に勤務を終えた。あなたの窓口の前だけ、なぜか幽霊が少し震えていた。',B:'なんとか生き延びた。上司「次は君の書類を私が審査しよう」。',C:'ギリギリ勤務を終えた。幽霊たちの間で「あの窓口は運次第」と噂されている。'}[r];
+ app.innerHTML=`<div class="scr"><h2>3日間、勤務完了</h2><div class="grade">${r}</div><p>${e}</p><p class="dim">${S.epi}</p><p>スコア <b style="font-size:28px">${S.score}</b><br>正解 ${S.hits} / 21　評価 <span style="color:var(--ng)">${'♥'.repeat(S.life)}</span>${nb?'<br>🎉 ハイスコア更新！':''}</p><button id="go">もう一度働く</button></div>`;
+ $('go').onclick=title;
+}
+const FLOW=['pro','mor0','W0','eve0','mor1','W1','eve1','mor2','W2','eve2','mor3','W3','eve3','mor4','W4','eve4','mor5','W5','eve5','mor6','W6','FIN'];
+const ME={name:'（あなた）',cause:'寝すぎた',reg:'食べ物',item:'謎の鍵',bad:false,why:'',q:'「……この書類、見覚えがあるな。」'};
+Object.assign(STORY,{
+ mor2:{h:'🧺',l:['3日目。夢の中で、洗濯物が風に揺れていた。','今日から新しい規則が入る。'],ch:[{l:'🚪 玉子さんの部屋をノックする',r:'返事はない。ただ、ドアの隙間からいい匂いがした。',f:()=>{S.aff++;S.tb=1}},{l:'🚶 そのまま出勤する',r:'気を引き締めて窓口へ向かう。',f:()=>{}}]},
+ eve2:{h:'📺',l:['夜。壁の向こうから、テレビの音が……いや、音はしない。画面の光だけが、隣の壁に映っている。','204号室の表札は、なぜか「玉子」の字だけが薄い。'],ch:[{l:'🔍 同僚に玉子さんのことを聞く',r:'同僚「204号室？ あそこ、10年前から空き部屋だよ」……聞かなかったことにした。',f:()=>{S.know=1}},{l:'📖 日記を書いて寝る',r:'今日あったことを書く。ペンのインクが、少し薄い。',f:()=>{S.score+=100}}]},
+ mor3:{h:'🍵',l:['4日目。規則書を読み返す。「名前に『子』がつく人は差し戻し」','……この規則は、いったい誰のために？'],ch:[{l:'📜 上司に理由を聞く',r:'上司「理由？ 規則に理由はない。あるのは規則だけだ」目が笑っていなかった。',f:()=>{S.tb=.5}},{l:'☕ 黙って出勤する',r:'聞かないほうがいいこともある。熱いお茶を一気に飲んだ。',f:()=>{S.tb=1}}]},
+ eve3:{h:'🌙',l:()=>S.tm==='r'?['夜。204号室の前に、洗濯物は干されていない。','静かだ。静かすぎて、自分の足音も聞こえない。']:S.tm==='g'?['夜。204号室のベランダで、洗濯物が揺れている。','誰もいないはずの窓の向こうで、「おかえり」と聞こえた気がした。']:['夜。204号室は、もう空っぽだ。','机の上に、肉まんの包み紙が一枚だけ残っていた。'],ch:[{l:'🕯️ 玉子さんに手を合わせる',r:'静かに目を閉じた。……手が、少し透けて見えた。',f:()=>{S.odd=1}},{l:'📺 テレビをつける',r:'砂嵐の向こうに、窓口のカウンターが見えた気がした。',f:()=>{S.odd=1}}]},
+ mor4:{h:'🪞',l:['5日目。洗面所の鏡に、自分の顔がうまく映らない。','寝不足だろうか。……いや、最近、眠ったっけ？'],ch:[{l:'🧼 顔を洗う',r:'水の冷たさは、よく分からなかった。',f:()=>{S.tb=1}},{l:'🪞 鏡をじっと見る',r:'鏡の中のあなたが、小さくうなずいた。',f:()=>{S.life=Math.min(6,S.life+1)}}]},
+ eve4:{h:'🧾',l:['帰り道、行列の最後尾に見覚えのある背中があった。','窓口で隣に座っていたはずの、同僚だ。'],ch:[{l:'👋 声をかける',r:'同僚「俺も昨日までは、そっち側だったんだよ」彼は笑って、行列に溶けた。',f:()=>{S.odd=1}},{l:'🙈 見なかったことにする',r:'足早に通り過ぎた。足音は、やはり聞こえない。',f:()=>{}}]},
+ mor5:{h:'🔑',l:()=>['6日目。ポケットに見覚えのない鍵が入っていた。',S.know?'同僚の言葉がよぎる。「10年前から空き部屋」……':'タグには、小さく「203」と書いてある。'],ch:[{l:'🗝️ 鍵を握りしめる',r:'冷たい。……なのに、なぜか懐かしい。',f:()=>{S.tb=1.2}},{l:'🗑️ 机にしまう',r:'引き出しの奥で、同じ鍵がもう3本見つかった。',f:()=>{S.score+=200}}]},
+ eve5:{h:'🌃',l:['上司が言った。「明日で、君の勤務は最後だ」','「最後の書類は、君が自分で審査したまえ」'],ch:[{l:'🍙 おにぎりを食べる',r:'味がした。それが、少しうれしかった。',f:()=>{S.tb=1.5}},{l:'📝 引き継ぎ書を書く',r:'書き終えたとき、ペンを持つ手が光の粒になっていた。',f:()=>{S.life=Math.min(6,S.life+1)}}]},
+ mor6:{h:'🌅',l:['7日目、最終日。','窓口へ向かう道は、いつもより明るい。'],ch:[{l:'🚪 203号室を振り返る',r:'ドアの表札には、あなたの名前があった。ずっと前から。',f:()=>{S.tb=1}},{l:'🚶 前だけを見て歩く',r:'足取りは軽い。軽すぎるほどに。',f:()=>{S.tb=.5}}]}
+});
+function getSave(){try{return JSON.parse(localStorage.getItem('afterlife-save'))}catch(e){return null}}
+function autosave(day){try{const d=JSON.stringify(S,(k,v)=>k==='g'||k==='skip'?undefined:v);localStorage.setItem('afterlife-save',d);if(day)localStorage.setItem('afterlife-day',d)}catch(e){}}
+function clearSave(){try{localStorage.removeItem('afterlife-save');localStorage.removeItem('afterlife-day')}catch(e){}}
+function restore(key){try{const d=JSON.parse(localStorage.getItem(key));if(d){reset();Object.assign(S,d,{lock:true,g:null,sp:''});return true}}catch(e){}return false}
+function run(){
+ const k=FLOW[S.step];
+ if(k==='FIN'){finish();return}
+ if(k[0]==='W'){S.day=+k.slice(1);S.n=0;autosave(true);intro();return}
+ if(k[0]==='m')S.tb=0;
+ scene(k,()=>{S.step++;autosave();run()});
+}
+function title(){
+ cancelAnimationFrame(raf);clearTimeout(tmo);reset();const sv=getSave();let armed=false;
+ app.innerHTML=`<div class='scr'><div class='fl'>${GHOST_LOGO}</div><h1>あの世の窓口</h1><p>昼は、あの世の窓口で幽霊を審査する。<br>夜は、彼岸町のアパートで暮らす。<br>7日間の物語。規則は日ごとに増える。</p>${sv?`<button id=ct>つづきから（進行 ${Math.round(sv.step/(FLOW.length-1)*100)}%）</button>`:''}<button id=go ${sv?`style='background:var(--card);color:var(--fg)'`:''}>${sv?'はじめから':'物語をはじめる'}</button><p class='dim'>${best?'ハイスコア '+best+'　':''}自動セーブ対応</p><button id=gl style='background:var(--card);color:var(--fg)'>エンディング図鑑 ${seen().length}/20</button></div>`;
+ $('go').onclick=e=>{if(sv&&!armed){armed=true;e.target.textContent='セーブを消して最初から？もう一度タップ';return}clearSave();reset();snd(440,.1);run()};
+ $('gl').onclick=gallery;if(sv)$('ct').onclick=()=>{snd(440,.1);if(restore('afterlife-save')){const k=FLOW[S.step];if(k[0]==='W'&&S.n>0){S.day=+k.slice(1);build();next()}else run()}};
+}
+function endDay(){
+ const d=S.day;
+ app.innerHTML=`<div class='scr'><h2>${d+1}日目、終了</h2><p>スコア <b style='font-size:28px'>${S.score}</b><br>評価 <span style='color:var(--ng)'>${'♥'.repeat(Math.max(0,S.life))}</span></p><p class='dim'>窓口の外には、まだ長い行列が見えた。</p><button id=go>${d<6?'夜になる':'結末へ'}</button></div>`;
+ $('go').onclick=()=>{snd(440,.1);S.n=0;S.step++;autosave();run()};
+}
+function fire(){
+ const nb=save();
+ app.innerHTML=`<div class='scr'><h2>解雇通知</h2><p>評価がゼロになった。<br>上司は静かに言った。<br>「……と言いたいが、人手が足りない。今日をやり直したまえ」</p><p>スコア <b style='font-size:28px'>${S.score}</b>${nb?'<br>🎉 ハイスコア更新！':''}</p><button id=rt>この日をやり直す</button><button id=go style='background:var(--card);color:var(--fg)'>タイトルへ</button></div>`;
+ $('rt').onclick=()=>{if(restore('afterlife-day')){S.life=Math.max(S.life,3);S.day=+FLOW[S.step].slice(1);intro()}else title()};
+ $('go').onclick=title;
+}
+function finish(){
+ clearSave();const nb=save(),r=S.hits>=45?'S':S.hits>=40?'A':S.hits>=32?'B':'C';
+ app.innerHTML=`<div class='scr'><h2>7日間、勤務完了</h2><div class='grade'>${r}</div><p>${S.epi}</p><p>スコア <b style='font-size:28px'>${S.score}</b><br>正解 ${S.hits} / 47　評価 <span style='color:var(--ng)'>${'♥'.repeat(Math.max(0,S.life))}</span>${nb?'<br>🎉 ハイスコア更新！':''}</p><button id=go>もう一度はじめる</button></div>`;
+ $('go').onclick=title;
+}
+function meEnd(rj){
+ S.lock=true;S.sp='';$('rj').disabled=$('ap').disabled=true;
+ const st=document.createElement('div');st.className='stamp '+(rj?'ng':'ok');st.textContent=rj?'差し戻し':'成仏';$('pp').appendChild(st);sStamp();
+ $('gh').classList.add(rj?'back':'up');$('fb').textContent='';
+ const t=S.tm;S.fin=rj?'stay':'go';let L;
+ if(rj){L=['あなたは、自分の書類に「差し戻し」を押した。','窓口の椅子が、少しだけ暖かくなった。',t==='r'?'規則どおり。それが、あなたの生き方になった。':'「もう少し、ここで誰かを送ろう」とあなたは思った。'];S.epi=t==='r'?'あなたは今日も窓口に座っている。規則は、増え続けている。':'あなたは今日も窓口に座っている。隣の席から、ときどき洗濯物の匂いがする。'}
+ else{L=['あなたは、自分の書類に「成仏」のハンコを押した。','肩の力が抜けた。足元から、光がほどけていく。',t==='g'?'遠くで洗濯物が揺れ、「いってらっしゃい」と玉子さんの声がした。':t==='r'?'行列の中で、玉子さんが小さく手を振っていた。「あなたもねえ」':'誰かが、肉まんの湯気の向こうで手を振っていた。'];S.epi='あなたは、ちゃんと次の場所へ行った。規則ではなく、自分で選んで。'}
+ STORY.tx={h:rj?'🪑':'🌅',l:L};
+ setTimeout(()=>scene('tx',()=>{S.n=7;endDay()}),1400);
+}
+const ENDS={
+ H1:{t:'happy',n:'洗濯日和',x:'あなたは成仏のハンコを押し、玉子さんと並んで光になった。干したままの洗濯物は、風の中でぜんぶ乾いていた。'},
+ H2:{t:'happy',n:'いってらっしゃい',x:'「ありがとう」の声に背中を押され、あなたは次の場所へ向かった。肉まんの湯気が、道しるべのように続いていた。'},
+ H3:{t:'happy',n:'窓口の灯り',x:'あなたは窓口に残ることを選んだ。玉子さんを見送った空に、毎晩、洗濯物が揺れる。ここで誰かを待つのも、悪くない。'},
+ H4:{t:'happy',n:'来世の優先予約',x:'優秀な窓口係として表彰され、あなたは気持ちよく次の場所へ。副賞の来世は、なぜか曇りのち晴れだった。'},
+ Bgr:{t:'bad',n:'後悔の成仏',x:'あなたは光になった。行列の中で、玉子さんが小さく手を振っていた。「あなたもねえ」……もう、遅かった。'},
+ Bgn:{t:'bad',n:'ぼんやり成仏',x:'何も分からないまま、あなたは光になった。誰にも見送られず、肉まんの味だけを思い出した。'},
+ Bsr:{t:'bad',n:'規則の奴隷',x:'あなたは今日も窓口に座っている。規則は増え続け、理由は誰も知らない。それが、あなたの生き方になった。'},
+ Bsn:{t:'bad',n:'終わらない窓口',x:'差し戻しのハンコを押し続けて、何年が経ったのか。机の上の肉まんの包み紙だけが、時間を覚えている。'},
+ Blow:{t:'bad',n:'万年見習い',x:'規則を覚えられなかったあなたは、最後まで見習い扱い。上司「来世でまた会おう」。来世でも、窓口だった。'},
+ Bhp:{t:'bad',n:'満身創痍',x:'ぎりぎりで7日間を終えたあなたは、ハンコを持つ力も残っていなかった。そのまま、行列の最後尾へ。'},
+ Bto:{t:'bad',n:'居眠り係',x:'時間切れを重ねたあなたに、上司は新しい肩書きをくれた。「居眠り係」。窓口は、あなたを除いて回り始めた。'},
+ Bperf:{t:'bad',n:'完璧な規則人間',x:'ほぼ全問正解。上司は満足げに言った。「君は理想の窓口係だ」。その日から、あなたは誰の名前も覚えていない。'},
+ Balone:{t:'bad',n:'誰も見送らない',x:'最後まで、誰とも心を通わせなかった。203号室の隣は空っぽのまま。あなたの書類にも、誰も印を押さなかった。'},
+ F0:{t:'bad',n:'初日で解雇',x:'新人の最短解雇記録を更新した。上司「窓口には向いていない。行列の側が似合う」。'},
+ F1:{t:'bad',n:'二日目の失敗',x:'昨日のおにぎりが最後の晩餐になった。あなたは静かに行列へ並んだ。'},
+ F2:{t:'bad',n:'「子」の罠',x:'新しい規則に追いつけず解雇。玉子さんが、行列のずっと向こうで心配そうにこちらを見ていた。'},
+ F3:{t:'bad',n:'玉子さんの前で',x:'玉子さんの書類を見る前に、あなたは窓口を去った。204号室の洗濯物は、今日も干しっぱなしだ。'},
+ F4:{t:'bad',n:'鏡に映らない',x:'解雇通知を受け取った瞬間、鏡に映るはずの自分が、もう映らなかった。'},
+ F5:{t:'bad',n:'鍵の行方',x:'解雇のあと、鍵はどの扉にも合わなかった。203号室の表札だけが、まだ光っている。'},
+ F6:{t:'bad',n:'あと一人',x:'最後の書類を前に、評価が尽きた。あと一人だった。それが自分の書類だと、あなたは最後まで知らなかった。'}
+};
+function seen(){try{return JSON.parse(localStorage.getItem('afterlife-ends'))||[]}catch(e){return[]}}
+function markEnd(id){const a=seen();if(a.includes(id))return false;a.push(id);try{localStorage.setItem('afterlife-ends',JSON.stringify(a))}catch(e){}return true}
+function showEnd(id,extra){
+ const e=ENDS[id],nw=markEnd(id),h=e.t==='happy';
+ app.innerHTML=`<div class='scr'><div style='font-weight:900;letter-spacing:.2em;padding:4px 14px;border:3px solid;border-radius:8px;color:var(${h?'--ok':'--ng'})'>${h?'HAPPY END':'BAD END'}</div><h2>${e.n}</h2><p>${e.x}</p><p class='dim'>${nw?'✨ NEW　':''}エンディング図鑑 ${seen().length} / 20</p>${extra}</div>`;
+}
+function gallery(){
+ const a=seen();
+ app.innerHTML=`<div style='overflow:auto;height:100%;padding-bottom:20px'><h2 style='text-align:center;margin:8px 0'>エンディング図鑑 ${a.length}/20</h2>${Object.keys(ENDS).map(k=>{const e=ENDS[k],ok=a.includes(k);return `<div class='note' style='max-height:none;margin:8px 0;transform:none;opacity:${ok?1:.45}'><b style='color:var(${e.t==='happy'?'--ok':'--ng'})'>${e.t==='happy'?'HAPPY':'BAD'}</b> ${ok?e.n:'？？？？'}${ok?`<div style='margin-top:4px'>${e.x}</div>`:''}</div>`}).join('')}<button id=bk style='width:100%;margin-top:8px'>もどる</button></div>`;
+ $('bk').onclick=title;
+}
+function endId(){
+ const go=S.fin==='go',t=S.tm;
+ if(go&&t==='g')return S.aff>=3?'H1':'H2';
+ if(!go&&t==='g')return'H3';
+ if(S.hits<25)return'Blow';
+ if(S.life<=1)return'Bhp';
+ if(S.to>=6)return'Bto';
+ if(t==='r'&&S.hits>=45)return'Bperf';
+ if(S.aff===0)return'Balone';
+ if(go&&t==='n'&&S.hits>=40)return'H4';
+ return go?(t==='r'?'Bgr':'Bgn'):(t==='r'?'Bsr':'Bsn');
+}
+function finish(){
+ clearSave();save();
+ showEnd(endId(),`<p class='dim'>スコア ${S.score}　正解 ${S.hits} / 47　評価 ${'♥'.repeat(Math.max(0,S.life))}</p><button id=go>タイトルへ</button>`);
+ $('go').onclick=title;
+}
+function fire(){
+ const d=S.day;save();
+ showEnd('F'+d,`<p class='dim'>スコア ${S.score}</p><button id=rt>この日をやり直す</button><button id=go style='background:var(--card);color:var(--fg)'>タイトルへ</button>`);
+ $('rt').onclick=()=>{if(restore('afterlife-day')){S.life=Math.max(S.life,3);S.day=+FLOW[S.step].slice(1);intro()}else title()};
+ $('go').onclick=title;
+}
+addEventListener('keydown',e=>{
+ if(!$('rj'))return;
+ if(e.key==='ArrowLeft')judge(true);else if(e.key==='ArrowRight')judge(false);else if((e.key===' '||e.key==='Enter')&&S.lock&&S.skip)S.skip();
+});
+title();
+</script>
+</body>
+</html>
