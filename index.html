@@ -69,18 +69,17 @@ button small{display:block;font-size:11px;font-weight:600;opacity:.65;margin-top
 .story p:nth-of-type(2){animation-delay:.25s}.story p:nth-of-type(3){animation-delay:.5s}
 .chs{display:flex;flex-direction:column;gap:12px;width:100%;align-items:center;margin-top:6px}
 .chs button{padding:15px 10px;font-size:17px}
-#ad{flex:none;text-align:center;overflow:hidden;max-height:110px;padding:4px 0}
-#app:has(.btns)~#ad{display:none}
+#ad{flex:none;text-align:center;max-height:120px;overflow:hidden;padding:2px 0;position:relative;z-index:5}
 </style>
 </head>
 <body>
 <div id="wisps"></div>
-<div id="app"></div>
 <div id="ad">
 <!-- admax -->
 <script src="https://adm.shinobi.jp/s/065b90fab84d2e3d3e863ef4d0c01b10"></script>
 <!-- admax -->
 </div>
+<div id="app"></div>
 <script>
 const app=document.getElementById('app'),$=id=>document.getElementById(id);
 const NAMES=['田中 太郎','山田 花子','佐藤 ケンジ','鈴木 さち子','高橋 ゴロー','伊藤 まりこ','渡辺 タケシ','中村 ゆうこ','小林 ヒロシ','加藤 みどり','吉田 あきこ','松本 ジロー'];
