@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- あの世の窓口 v1.4 -->
+<!-- あの世の窓口 v1.5 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -72,7 +72,10 @@ button small{display:block;font-size:11px;font-weight:600;opacity:.65;margin-top
 .story p:nth-of-type(2){animation-delay:.25s}.story p:nth-of-type(3){animation-delay:.5s}
 .chs{display:flex;flex-direction:column;gap:12px;width:100%;align-items:center;margin-top:6px}
 .chs button{padding:15px 10px;font-size:17px}
-#ad{flex:none;text-align:center;max-height:120px;overflow:hidden;padding:2px 0;position:relative;z-index:5}
+#existing-ad{flex:none;text-align:center;max-height:120px;overflow:hidden;padding:2px 0;position:relative;z-index:5}
+#ad{flex:none;width:100%;height:60px;text-align:center;overflow:hidden;padding:0;position:relative;z-index:5;border-top:1px solid rgba(42,34,55,.18);background:rgba(255,250,240,.45)}
+.ad-label{display:block;height:11px;font-size:9px;line-height:11px;opacity:.62}
+.update-note{display:block;font-size:10px;opacity:.65;margin-top:2px}
 /* v1.2: ゲームの制作者ボタン・制作者カード */
 .scr button.creator-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#5fc9b3,#2f9e86);color:#fff;font-size:17px;padding:13px 10px}
 .creator-btn img{width:28px;height:28px;border-radius:50%;background:#fffdf6;border:2px solid #fff;object-fit:cover;flex-shrink:0}
@@ -113,12 +116,16 @@ button small{display:block;font-size:11px;font-weight:600;opacity:.65;margin-top
 </head>
 <body>
 <div id="wisps"></div>
-<div id="ad">
+<div id="existing-ad">
 <!-- admax -->
 <script src="https://adm.shinobi.jp/s/065b90fab84d2e3d3e863ef4d0c01b10"></script>
 <!-- admax -->
 </div>
 <div id="app"></div>
+<div id="ad" aria-label="広告"><span class="ad-label">広告</span>
+<script type="text/javascript">rakuten_design="slide";rakuten_affiliateId="57d4969b.276ad1ad.57d4969c.c7cf8c3a";rakuten_items="ctsmatch";rakuten_genreId="0";rakuten_size="320x48";rakuten_target="_blank";rakuten_theme="gray";rakuten_border="off";rakuten_auto_mode="on";rakuten_genre_title="off";rakuten_recommend="on";rakuten_ts="1798885142053";</script>
+<script type="text/javascript" src="https://xml.affiliate.rakuten.co.jp/widget/js/rakuten_widget.js?20230106"></script>
+</div>
 
 <div id="creator-modal" class="creator-modal" onclick="if(event.target===this)closeCreator()">
  <div class="creator-card" role="dialog" aria-modal="true" aria-label="ゲームの制作者">
@@ -409,7 +416,7 @@ function openCreator(){$('creator-modal').classList.add('open');}
 function closeCreator(){$('creator-modal').classList.remove('open');}
 function title(){
  closeCreator();cancelAnimationFrame(raf);clearTimeout(tmo);bgmKill();reset();const sv=getSave();let armed=false;
- app.innerHTML=`<div class='scr'><div class='fl'>${GHOST_LOGO}</div><h1>あの世の窓口</h1><p>昼は、あの世の窓口で幽霊を審査する。<br>夜は、彼岸町のアパートで暮らす。<br>7日間の物語。規則は日ごとに増える。</p>${sv?`<button id=ct>つづきから（進行 ${Math.round(sv.step/(FLOW.length-1)*100)}%）</button>`:''}<button id=go ${sv?`style='background:var(--card);color:var(--fg)'`:''}>${sv?'はじめから':'物語をはじめる'}</button><p class='dim'>${best?'ハイスコア '+best+'　':''}自動セーブ対応　v1.4</p><div class='title-btns'><button id=gl style='background:var(--card);color:var(--fg)'>📖 エンディング図鑑 ${seen().length}/50</button><button id=al style='background:var(--card);color:var(--fg)'>📔 思い出アルバム ${mems().length}/${Object.keys(MEMS).length}</button></div><button id=creator-btn class='creator-btn'><img src='${SORAMARU_LOGO}' alt='' width='28' height='28' aria-hidden='true'><span>🎨 ゲームの制作者</span></button></div>`;
+ app.innerHTML=`<div class='scr'><div class='fl'>${GHOST_LOGO}</div><h1>あの世の窓口</h1><p>昼は、あの世の窓口で幽霊を審査する。<br>夜は、彼岸町のアパートで暮らす。<br>7日間の物語。規則は日ごとに増える。</p>${sv?`<button id=ct>つづきから（進行 ${Math.round(sv.step/(FLOW.length-1)*100)}%）</button>`:''}<button id=go ${sv?`style='background:var(--card);color:var(--fg)'`:''}>${sv?'はじめから':'物語をはじめる'}</button><p class='dim'>${best?'ハイスコア '+best+'　':''}自動セーブ対応　v1.5<br><span class='update-note'>更新: 楽天おすすめ広告を追加</span></p><div class='title-btns'><button id=gl style='background:var(--card);color:var(--fg)'>📖 エンディング図鑑 ${seen().length}/50</button><button id=al style='background:var(--card);color:var(--fg)'>📔 思い出アルバム ${mems().length}/${Object.keys(MEMS).length}</button></div><button id=creator-btn class='creator-btn'><img src='${SORAMARU_LOGO}' alt='' width='28' height='28' aria-hidden='true'><span>🎨 ゲームの制作者</span></button></div>`;
  $('go').onclick=e=>{if(sv&&!armed){armed=true;e.target.textContent='セーブを消して最初から？もう一度タップ';return}clearSave();reset();snd(440,.1);run()};
  $('gl').onclick=()=>{snd(440,.1);gallery()};$('al').onclick=()=>{snd(440,.1);album()};$('creator-btn').onclick=openCreator;if(sv)$('ct').onclick=()=>{snd(440,.1);if(restore('afterlife-save')){const k=FLOW[S.step];if(k[0]==='W'&&S.n>0){S.day=+k.slice(1);bgmSet('day');build();next()}else run()}};
 }
